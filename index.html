@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ポケモンタイプ診断</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fire: #FF6B35;
+  --water: #4A90D9;
+  --electric: #F5C518;
+  --grass: #5BAD6F;
+  --ice: #74C9E5;
+  --psychic: #E8609A;
+  --ghost: #7B5EA7;
+  --normal: #A8A878;
+  --bg: #FFF9F0;
+  --card: #FFFFFF;
+  --text: #2C2C2C;
+  --muted: #888;
+  --border: #E8E0D5;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Zen Maru Gothic', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  background-image: 
+    radial-gradient(circle at 20% 50%, rgba(255,107,53,0.06) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(74,144,217,0.06) 0%, transparent 50%),
+    radial-gradient(circle at 60% 80%, rgba(91,173,111,0.06) 0%, transparent 50%);
+}
+
+header {
+  text-align: center;
+  padding: 3rem 1rem 2rem;
+}
+
+.logo-badge {
+  display: inline-block;
+  background: #2C2C2C;
+  color: #FFF9F0;
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  padding: 5px 14px;
+  border-radius: 20px;
+  margin-bottom: 1rem;
+}
+
+h1 {
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  font-size: clamp(1.8rem, 5vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 0.75rem;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.type-preview {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 1.5rem auto;
+  max-width: 400px;
+}
+
+.type-pill {
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+  animation: float 3s ease-in-out infinite;
+}
+.type-pill:nth-child(2) { animation-delay: 0.4s; }
+.type-pill:nth-child(3) { animation-delay: 0.8s; }
+.type-pill:nth-child(4) { animation-delay: 1.2s; }
+.type-pill:nth-child(5) { animation-delay: 1.6s; }
+.type-pill:nth-child(6) { animation-delay: 2.0s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.container {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 1rem 4rem;
+}
+
+.card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 24px;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.04);
+}
+
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.form-group { margin-bottom: 1.25rem; }
+
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+.required {
+  color: var(--fire);
+  margin-left: 3px;
+}
+
+input[type="text"], textarea {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-size: 15px;
+  color: var(--text);
+  background: #FFFDF9;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+
+input[type="text"]:focus, textarea:focus {
+  border-color: #4A90D9;
+  box-shadow: 0 0 0 3px rgba(74,144,217,0.12);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 90px;
+  line-height: 1.6;
+}
+
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 7px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  background: white;
+  color: var(--muted);
+  transition: all 0.15s;
+  user-select: none;
+}
+
+.chip:hover { border-color: #aaa; color: var(--text); }
+
+.chip.on {
+  background: #2C2C2C;
+  border-color: #2C2C2C;
+  color: white;
+}
+
+.btn-diagnose {
+  width: 100%;
+  padding: 18px;
+  border: none;
+  border-radius: 16px;
+  background: #2C2C2C;
+  color: white;
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 4px 16px rgba(44,44,44,0.2);
+}
+
+.btn-diagnose:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(44,44,44,0.25); }
+.btn-diagnose:active { transform: translateY(0); }
+
+#result-area { display: none; }
+
+.result-card {
+  border-radius: 24px;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  color: white;
+  margin-bottom: 1.5rem;
+}
+
+.result-card::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+}
+
+.result-card::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; left: -20px;
+  width: 220px; height: 220px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.07);
+}
+
+.result-no {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  opacity: 0.7;
+  margin-bottom: 0.5rem;
+}
+
+.result-name {
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
+
+.result-nickname {
+  font-size: 1rem;
+  opacity: 0.85;
+  margin-bottom: 1.25rem;
+}
+
+.result-types {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.type-tag {
+  padding: 4px 16px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.25);
+  font-size: 13px;
+  font-weight: 700;
+  border: 1.5px solid rgba(255,255,255,0.4);
+}
+
+.result-dex {
+  background: rgba(0,0,0,0.15);
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  font-size: 14px;
+  line-height: 1.75;
+  margin-bottom: 1.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.result-emoji {
+  position: absolute;
+  right: 1.5rem;
+  top: 1.5rem;
+  font-size: 64px;
+  opacity: 0.35;
+  z-index: 0;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.stat-box {
+  background: rgba(255,255,255,0.15);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.stat-name {
+  font-size: 11px;
+  opacity: 0.75;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+
+.stat-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stat-val {
+  font-size: 16px;
+  font-weight: 800;
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  min-width: 28px;
+}
+
+.stat-bar {
+  flex: 1;
+  height: 5px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.stat-bar-fill {
+  height: 100%;
+  background: rgba(255,255,255,0.7);
+  border-radius: 3px;
+  transition: width 1s ease;
+  width: 0;
+}
+
+.waza-card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+
+.waza-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.waza-name {
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.waza-desc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.btn-retry {
+  width: 100%;
+  padding: 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  background: white;
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--text);
+  transition: all 0.15s;
+}
+
+.btn-retry:hover { background: var(--bg); }
+
+.error-msg {
+  color: var(--fire);
+  font-size: 13px;
+  margin-top: 6px;
+  display: none;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in { animation: fadeInUp 0.5s ease forwards; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-badge">✦ TYPE DIAGNOSIS</div>
+  <h1>ポケモンタイプ<br>診断</h1>
+  <p class="subtitle">あの人のタイプを診断しよう</p>
+  <div class="type-preview">
+    <span class="type-pill" style="background:var(--fire)">🔥 火</span>
+    <span class="type-pill" style="background:var(--water)">💧 水</span>
+    <span class="type-pill" style="background:var(--electric);color:#2C2C2C">⚡ 電気</span>
+    <span class="type-pill" style="background:var(--grass)">🌿 草</span>
+    <span class="type-pill" style="background:var(--psychic)">🔮 エスパー</span>
+    <span class="type-pill" style="background:var(--ghost)">👻 ゴースト</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <div id="form-area">
+    <div class="card">
+      <div class="section-label">基本情報</div>
+
+      <div class="form-group">
+        <label>名前<span class="required">*</span></label>
+        <input type="text" id="name" placeholder="例：田中さん、ゆいちゃん">
+        <div class="error-msg" id="err-name">名前を入力してください</div>
+      </div>
+
+      <div class="form-group">
+        <label>性格・魅力<span class="required">*</span></label>
+        <textarea id="personality" placeholder="例：いつも明るくて場を盛り上げる。困っている人を放っておけない優しさがある。"></textarea>
+        <div class="error-msg" id="err-personality">性格・魅力を入力してください</div>
+      </div>
+
+      <div class="form-group">
+        <label>得意なこと</label>
+        <input type="text" id="skills" placeholder="例：プレゼン、デザイン、料理、スポーツ">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">雰囲気を選んでね</div>
+      <div class="chip-group" id="vibes">
+        <div class="chip" data-val="ふわふわ">ふわふわ</div>
+        <div class="chip" data-val="にこにこ">にこにこ</div>
+        <div class="chip" data-val="ぽかぽか">ぽかぽか</div>
+        <div class="chip" data-val="てきぱき">てきぱき</div>
+        <div class="chip" data-val="きらきら">きらきら</div>
+        <div class="chip" data-val="わくわく">わくわく</div>
+        <div class="chip" data-val="きりっ">きりっ</div>
+        <div class="chip" data-val="しゅっ">しゅっ</div>
+        <div class="chip" data-val="めらめら">めらめら</div>
+        <div class="chip" data-val="ほんわか">ほんわか</div>
+        <div class="chip" data-val="さらっ">さらっ</div>
+        <div class="chip" data-val="ずっしり">ずっしり</div>
+      </div>
+    </div>
+
+    <button class="btn-diagnose" onclick="diagnose()">✦ タイプ診断スタート</button>
+  </div>
+
+  <div id="result-area">
+    <div id="result-card" class="result-card fade-in">
+      <div class="result-emoji" id="result-emoji"></div>
+      <div class="result-no" id="result-no"></div>
+      <div class="result-name" id="result-name"></div>
+      <div class="result-nickname" id="result-nickname"></div>
+      <div class="result-types" id="result-types"></div>
+      <div class="result-dex" id="result-dex"></div>
+      <div class="stats-grid" id="stats-grid"></div>
+    </div>
+
+    <div class="waza-card fade-in" id="waza-card">
+      <div class="waza-label">✦ 必殺技</div>
+      <div class="waza-name" id="waza-name"></div>
+      <div class="waza-desc" id="waza-desc"></div>
+    </div>
+
+    <button class="btn-retry" onclick="retry()">↺ もう一度診断する</button>
+  </div>
+
+</div>
+
+<script>
+const TYPES = {
+  fire: {
+    name: '火', emoji: '🔥', color: '#FF6B35',
+    keywords: ['情熱','熱い','エネルギー','積極','行動','リーダー','引っ張','盛り上','元気','明るい','めらめら','きらきら','スポーツ','競争','負けず嫌い'],
+    nicknames: ['メラメラン','ホノオスター','バーニング'],
+    waza: [['情熱バースト','持ち前の熱量で周囲を一気に巻き込む、灼熱の一撃！'],['ファイヤーハート','燃えさかる心で仲間に力を与える！']],
+    dex: ['その情熱は周囲を照らす炎のよう。','エネルギーあふれる行動力で場を一変させる。','熱い心で仲間を引っ張るリーダー的存在。']
+  },
+  water: {
+    name: '水', emoji: '💧', color: '#4A90D9',
+    keywords: ['穏やか','柔軟','包容','優しい','流れる','落ち着','冷静','聞く','ふわふわ','ほんわか','癒し','サポート','共感','寄り添'],
+    nicknames: ['ナミナミン','アクアソウル','ウォーター'],
+    waza: [['やさしい波動','穏やかな笑顔で相手の心をほぐす包容の技！'],['アクアフロー','どんな状況にもなじむ柔軟さで難局を乗り越える！']],
+    dex: ['どんな形の器にも収まる水のような柔軟さ。','穏やかだけど芯がある、包容力の持ち主。','人の心に静かに寄り添える存在。']
+  },
+  electric: {
+    name: '電気', emoji: '⚡', color: '#F5C518',
+    keywords: ['ひらめき','アイデア','速い','瞬発','テンポ','面白い','楽しい','わくわく','きらきら','てきぱき','発想','クリエイティブ','プレゼン','トーク'],
+    nicknames: ['ピカッチュン','スパークル','ビリビリン'],
+    waza: [['サンダーアイデア','瞬時に場を変えるひらめきの一撃！'],['スパークトーク','電光石火の話術で相手を魅了する！']],
+    dex: ['ひらめきと瞬発力の持ち主。','場に刺激と活気をもたらす電撃的な存在。','発想の速さは誰にも追いつけない。']
+  },
+  grass: {
+    name: '草', emoji: '🌿', color: '#5BAD6F',
+    keywords: ['癒し','育てる','支える','安定','成長','じっくり','ぽかぽか','ほんわか','優しい','マイペース','料理','植物','自然','丁寧'],
+    nicknames: ['ハナハナン','グリーンソウル','モリモリン'],
+    waza: [['やすらぎのオーラ','周囲に安らぎを与える癒しのエネルギーを放出！'],['そだてるぬくもり','じっくり時間をかけて相手の力を引き出す！']],
+    dex: ['人を育て支える力に長けた癒しの存在。','じっくり成長し続ける、根強い強さを持つ。','その穏やかさがいちばんの武器。']
+  },
+  ice: {
+    name: '氷', emoji: '❄️', color: '#74C9E5',
+    keywords: ['冷静','分析','論理','美意識','こだわり','完璧','静か','確実','さらっ','しゅっ','きりっ','デザイン','精度','丁寧','几帳面'],
+    nicknames: ['コオリスター','クールビューティ','フロストン'],
+    waza: [['アイスアナリシス','鋭い分析眼で問題の核心を一瞬で見抜く！'],['クールブレイカー','静かな確実さで難題を粉砕する！']],
+    dex: ['冷静な分析力と高い美意識の持ち主。','静かだが確実に成果を積み上げていく。','こだわりの強さは誰にも負けない。']
+  },
+  psychic: {
+    name: 'エスパー', emoji: '🔮', color: '#E8609A',
+    keywords: ['直感','感受性','繊細','深い','不思議','アート','音楽','感情','共感','きらきら','ふわふわ','個性的','独特','クリエイティブ','想像力'],
+    nicknames: ['ミステリウム','サイキック','フィーリン'],
+    waza: [['サイコウェーブ','深い洞察力で相手の真意を読み解く！'],['ドリームフィール','想像力で場を別次元へと誘う！']],
+    dex: ['深い感受性と鋭い直感の持ち主。','他の人が気づかないものを見抜く神秘的な力がある。','個性的な視点で世界を独自に解釈する。']
+  },
+  ghost: {
+    name: 'ゴースト', emoji: '👻', color: '#7B5EA7',
+    keywords: ['ミステリアス','マイペース','独特','ユニーク','気まま','自由','ずっしり','自分の世界','こだわり','哲学','深い','読書','内向','静か','落ち着'],
+    nicknames: ['ミラージュン','ファントム','シャドウン'],
+    waza: [['ソウルサーチ','独自の視点で物事の本質を探り当てる！'],['ミステリーウォーク','誰も想像しない方法で問題を解決する！']],
+    dex: ['独自の世界観と確固たる自分を持つ存在。','ミステリアスだが深いところで人を惹きつける。','マイペースに自分の道を歩み続ける。']
+  },
+  normal: {
+    name: 'ノーマル', emoji: '⭐', color: '#A8A878',
+    keywords: [],
+    nicknames: ['スターター','オールラウンダー','バランサー'],
+    waza: [['オールラウンド','どんな状況でも安定した力を発揮する万能の技！'],['バランスブレイク','バランスの良さで予想外の強さを見せる！']],
+    dex: ['どんな状況にも対応できるオールラウンダー。','安定感と適応力が最大の武器。','頼れる存在として誰からも信頼される。']
+  }
+};
+
+document.querySelectorAll('.chip').forEach(c => {
+  c.addEventListener('click', () => c.classList.toggle('on'));
+});
+
+function diagnose() {
+  const name = document.getElementById('name').value.trim();
+  const personality = document.getElementById('personality').value.trim();
+
+  document.getElementById('err-name').style.display = name ? 'none' : 'block';
+  document.getElementById('err-personality').style.display = personality ? 'none' : 'block';
+  if (!name || !personality) return;
+
+  const skills = document.getElementById('skills').value.trim();
+  const vibes = [...document.querySelectorAll('#vibes .chip.on')].map(c => c.dataset.val);
+  const text = (personality + ' ' + skills + ' ' + vibes.join(' ')).toLowerCase();
+
+  const scores = {};
+  for (const [key, type] of Object.entries(TYPES)) {
+    scores[key] = type.keywords.filter(k => text.includes(k)).length;
+  }
+
+  const sorted = Object.entries(scores).sort((a,b) => b[1]-a[1]);
+  let type1key = sorted[0][1] > 0 ? sorted[0][0] : 'normal';
+  let type2key = null;
+  if (sorted[1][1] > 0 && sorted[0][1] > 0) type2key = sorted[1][0];
+
+  const t1 = TYPES[type1key];
+  const t2 = type2key ? TYPES[type2key] : null;
+
+  const card = document.getElementById('result-card');
+  card.style.background = t2
+    ? `linear-gradient(135deg, ${t1.color} 0%, ${t2.color} 100%)`
+    : t1.color;
+
+  document.getElementById('result-no').textContent = `No.${String(Math.floor(Math.random()*898)+1).padStart(3,'0')}`;
+  document.getElementById('result-name').textContent = name;
+  const nick = t1.nicknames[Math.floor(Math.random()*t1.nicknames.length)];
+  document.getElementById('result-nickname').textContent = nick;
+  document.getElementById('result-emoji').textContent = t1.emoji;
+
+  const typesEl = document.getElementById('result-types');
+  typesEl.innerHTML = `<span class="type-tag">${t1.emoji} ${t1.name}タイプ</span>`;
+  if (t2) typesEl.innerHTML += `<span class="type-tag">${t2.emoji} ${t2.name}タイプ</span>`;
+
+  const dex = t1.dex[Math.floor(Math.random()*t1.dex.length)];
+  document.getElementById('result-dex').textContent = dex;
+
+  const hp = 55 + Math.floor(Math.random()*45);
+  const atk = 55 + Math.floor(Math.random()*45);
+  const def = 55 + Math.floor(Math.random()*45);
+  const spd = 55 + Math.floor(Math.random()*45);
+
+  document.getElementById('stats-grid').innerHTML = [
+    ['HP', hp], ['こうげき', atk], ['ぼうぎょ', def], ['すばやさ', spd]
+  ].map(([n,v]) => `
+    <div class="stat-box">
+      <div class="stat-name">${n}</div>
+      <div class="stat-bar-wrap">
+        <div class="stat-val">${v}</div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:${v}%"></div></div>
+      </div>
+    </div>
+  `).join('');
+
+  const waza = t1.waza[Math.floor(Math.random()*t1.waza.length)];
+  document.getElementById('waza-name').textContent = waza[0];
+  document.getElementById('waza-desc').textContent = waza[1];
+  const wazaCard = document.getElementById('waza-card');
+  wazaCard.style.borderColor = t1.color;
+  wazaCard.querySelector('.waza-name').style.color = t1.color;
+
+  document.getElementById('form-area').style.display = 'none';
+  document.getElementById('result-area').style.display = 'block';
+
+  setTimeout(() => {
+    document.querySelectorAll('.stat-bar-fill').forEach(el => {
+      el.style.width = el.parentElement.previousElementSibling
+        ? el.parentElement.previousElementSibling.textContent + '%'
+        : el.style.width;
+    });
+  }, 100);
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function retry() {
+  document.getElementById('form-area').style.display = 'block';
+  document.getElementById('result-area').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
