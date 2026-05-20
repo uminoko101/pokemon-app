@@ -14,6 +14,8 @@
   --ice: #74C9E5;
   --psychic: #E8609A;
   --ghost: #7B5EA7;
+  --dragon: #6F35FC;
+  --fighting: #C22E28;
   --normal: #A8A878;
   --bg: #FFF9F0;
   --card: #FFFFFF;
@@ -415,6 +417,8 @@ textarea {
     <span class="type-pill" style="background:var(--grass)">🌿 草</span>
     <span class="type-pill" style="background:var(--psychic)">🔮 エスパー</span>
     <span class="type-pill" style="background:var(--ghost)">👻 ゴースト</span>
+    <span class="type-pill" style="background:var(--dragon)">🐉 ドラゴン</span>
+    <span class="type-pill" style="background:var(--fighting)">🥊 格闘</span>
   </div>
 </header>
 
@@ -535,6 +539,20 @@ const TYPES = {
     nicknames: ['ミラージュン','ファントム','シャドウン'],
     waza: [['ソウルサーチ','独自の視点で物事の本質を探り当てる！'],['ミステリーウォーク','誰も想像しない方法で問題を解決する！']],
     dex: ['独自の世界観と確固たる自分を持つ存在。','ミステリアスだが深いところで人を惹きつける。','マイペースに自分の道を歩み続ける。']
+  },
+  dragon: {
+    name: 'ドラゴン', emoji: '🐉', color: '#6F35FC',
+    keywords: ['伝説','スケール','壮大','高貴','カリスマ','圧倒','偉大','超越','ダイナミック','存在感','ドラマチック','スケールが大きい','希少','神秘的','威厳'],
+    nicknames: ['ドラゴンキング','カイリュウン','レジェンダー'],
+    waza: [['伝説の咆哮','圧倒的なカリスマで周囲を完全に引き込む、究極の一撃！'],['ドラゴンオーラ','神秘的な存在感で場を支配する伝説の力！']],
+    dex: ['その存在感は伝説のドラゴンそのもの。','スケールの大きさで周囲を圧倒するカリスマの持ち主。','希少で神秘的な、唯一無二の存在。']
+  },
+  fighting: {
+    name: '格闘', emoji: '🥊', color: '#C22E28',
+    keywords: ['負けない','根性','闘志','努力','鍛える','ストイック','体育会','気合','強い意志','ガッツ','体力','格闘','武道','鍛錬','突き進む','諦めない','熱血','体力','挑戦','勝負'],
+    nicknames: ['ファイターZ','ガッツン','コンバット'],
+    waza: [['鋼鉄の意志','折れない心で逆境を打ち破る渾身の一撃！'],['ガッツアタック','諦めない根性で限界を超えた力を発揮する！']],
+    dex: ['どんな困難にも立ち向かう不屈の闘志の持ち主。','努力と根性で自らを鍛え続ける、真の強者。','諦めない姿勢が周囲に勇気を与える存在。']
   },
   normal: {
     name: 'ノーマル', emoji: '⭐', color: '#A8A878',
